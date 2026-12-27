@@ -34,7 +34,9 @@ const duration = () => (calm.matches ? 0 : 500);
 let nodes: Node[] = [];
 let links: Link[] = [];
 let selected: Node | null = null;
-let opened = false;
+const OPENED_KEY = 'opened';
+/** The hint is for the first visit only: later the tree is shown at once. */
+let opened = localStorage.getItem(OPENED_KEY) !== null;
 
 const svg = select(svgEl);
 const world = svg.append('g');
@@ -201,6 +203,7 @@ function open(node: Node) {
 
   const firstOpen = !opened;
   opened = true;
+  localStorage.setItem(OPENED_KEY, '1');
   world.select('.cta').remove();
 
   byId<HTMLElement>('card-author').textContent = node.author;
@@ -370,6 +373,22 @@ async function refresh() {
   return changed;
 }
 
+/** Lays the tree out before it is shown and fits it on the screen while the labels stay readable. */
+function showTree() {
+  simulation.alpha(1).tick(300);
+  draw();
+  const xs = nodes.map((node) => node.x);
+  const ys = nodes.map((node) => node.y);
+  const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const k = Math.max(0.6, Math.min(1, innerWidth / (right - left + 180), innerHeight / (bottom - top + 160)));
+  svg.call(
+    zoomer.transform,
+    zoomIdentity
+      .translate(innerWidth / 2 - ((left + right) / 2) * k, innerHeight / 2 - ((top + bottom) / 2) * k)
+      .scale(k),
+  );
+}
+
 async function start() {
   try {
     await refresh();
@@ -384,7 +403,8 @@ async function start() {
   simulation.stop();
   svg.call(zoomer.transform, zoomIdentity.translate(innerWidth / 2, innerHeight / 2));
   render();
-  showCta();
+  if (opened) showTree();
+  else showCta();
 
   setInterval(async () => {
     if (document.hidden || sendBtn.disabled) return;
