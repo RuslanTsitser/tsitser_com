@@ -1,13 +1,10 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-import tailwindcss from '@tailwindcss/vite';
+import vercel from '@astrojs/vercel';
 
 // https://astro.build/config
 export default defineConfig({
-  // Замените на ваш production-домен после привязки в Vercel
   site: 'https://tsitser.com',
-  vite: {
-    plugins: [tailwindcss()],
-  },
+  adapter: vercel(),
 });

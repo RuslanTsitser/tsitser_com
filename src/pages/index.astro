@@ -1,22 +1,361 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Header from '../components/Header.astro';
-import Hero from '../components/Hero.astro';
-import Skills from '../components/Skills.astro';
-import About from '../components/About.astro';
-import Projects from '../components/Projects.astro';
-import Contact from '../components/Contact.astro';
-import Footer from '../components/Footer.astro';
+const title = 'Ruslan Tsitser';
+const description = 'Ruslan Tsitser makes mobile apps, including Repeat Tutor, an AI tutor for speaking a new language. Pick a dot and leave a comment.';
+const url = new URL('/', Astro.site).href;
 ---
 
-<Layout>
-  <Header />
-  <main>
-    <Hero />
-    <Skills />
-    <About />
-    <Projects />
-    <Contact />
-    <Footer />
-  </main>
-</Layout>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <link rel="icon" type="image/png" href="/images/logo.png" />
+    <link rel="apple-touch-icon" href="/images/logo.png" />
+  </head>
+  <body>
+    <h1 class="sr-only">{title}</h1>
+    <svg id="field" role="group" data-t-aria-label="field"></svg>
+
+    <section id="card" data-t-aria-label="card" hidden>
+      <header>
+        <b id="card-author"></b>
+        <span id="card-date"></span>
+        <button type="button" id="close" data-t-aria-label="close">×</button>
+      </header>
+      <p id="card-text"></p>
+      <a id="card-link" target="_blank" rel="noopener noreferrer" hidden></a>
+      <p id="pending" class="note" data-t="pending" hidden></p>
+      <form id="form">
+        <label class="sr-only" for="text" data-t="comment"></label>
+        <textarea id="text" name="text" maxlength="280" data-t-placeholder="comment" aria-describedby="error"
+        ></textarea>
+        <div class="row">
+          <label class="sr-only" for="name" data-t="name"></label>
+          <input id="name" name="name" maxlength="40" data-t-placeholder="name" autocomplete="nickname" />
+          <button type="submit" id="send" data-t="send"></button>
+        </div>
+        <p id="error" role="alert"></p>
+        <p class="note" data-t="note"></p>
+      </form>
+    </section>
+
+    <p id="status" class="sr-only" role="status"></p>
+    <main id="list" hidden></main>
+
+    <nav>
+      <button type="button" id="list-btn" data-t="asList"></button>
+      <select id="lang" data-t-aria-label="language" autocomplete="off">
+        <option value="en">English</option>
+        <option value="ru">Русский</option>
+        <option value="pt">Português</option>
+      </select>
+    </nav>
+
+    <noscript>
+      <p>{description}</p>
+      <p>
+        <a href="https://apps.apple.com/us/app/id6755615377">Repeat Tutor</a>,
+        <a href="https://www.linkedin.com/in/ruslan-tsitser/">LinkedIn</a>,
+        <a href="mailto:admin@tsitser.com">admin@tsitser.com</a>
+      </p>
+    </noscript>
+
+    <script>
+      import '../dots/app';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fcfcfd, #131316);
+    --ink: light-dark(#1b1b20, #ececf1);
+    --muted: light-dark(#63636e, #a0a0ac);
+    --line: light-dark(#d3d3db, #3a3a44);
+    --surface: light-dark(#ffffff, #1e1e23);
+    --accent: light-dark(#6352e8, #9a8dfa);
+    --on-accent: light-dark(#ffffff, #131316);
+  }
+  * {
+    box-sizing: border-box;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  body {
+    margin: 0;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.45 system-ui, sans-serif;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  #field {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+  }
+  #field:active {
+    cursor: grabbing;
+  }
+  .links line {
+    stroke: var(--line);
+    stroke-width: 1.5;
+  }
+  .links .on-path {
+    stroke: var(--accent);
+  }
+  .dot {
+    cursor: pointer;
+    outline: none;
+  }
+  .dot .hit {
+    fill: transparent;
+  }
+  .dot .mark {
+    fill: var(--ink);
+    transition: r 0.2s;
+  }
+  .dot.owner .mark {
+    fill: var(--accent);
+  }
+  .dot:hover .mark,
+  .dot:focus-visible .mark,
+  .dot.selected .mark {
+    stroke: var(--accent);
+    stroke-opacity: 0.45;
+    paint-order: stroke;
+    stroke-width: 10;
+  }
+  .dot text {
+    fill: var(--muted);
+    font-size: 13px;
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: var(--bg);
+    stroke-width: 4;
+    user-select: none;
+  }
+  .dot.selected text,
+  .far .dot text {
+    display: none;
+  }
+  .cta {
+    cursor: pointer;
+  }
+  .cta text {
+    fill: var(--ink);
+    font-size: 24px;
+    font-weight: 600;
+    text-anchor: middle;
+    user-select: none;
+  }
+  .cta path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dot.waiting .mark {
+      animation: breathe 2.4s ease-in-out infinite;
+    }
+  }
+  @keyframes breathe {
+    50% {
+      transform: scale(1.25);
+    }
+  }
+
+  #card {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: min(340px, 100vw - 24px);
+    padding: 14px 16px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  #card header {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  #card-date {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  #close {
+    margin: -8px -10px -8px auto;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: none;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--muted);
+  }
+  #card-text {
+    margin: 4px 0 8px;
+    max-height: 30dvh;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+  #card a {
+    color: var(--accent);
+  }
+  #form {
+    margin-top: 12px;
+  }
+  #form textarea,
+  #form input {
+    width: 100%;
+    padding: 9px 11px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  #form textarea {
+    display: block;
+    field-sizing: content;
+    min-block-size: calc(2lh + 20px);
+    max-block-size: calc(6lh + 20px);
+    resize: none;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .row button {
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+  .row button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .note {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  #status.visible {
+    position: fixed;
+    inset: auto 0 50%;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip-path: none;
+    text-align: center;
+  }
+  .dot.pending .mark {
+    fill: var(--bg);
+    stroke: var(--muted);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 2;
+  }
+  #error {
+    margin: 8px 0 0;
+    color: light-dark(#b3261e, #ffb4ab);
+    font-size: 14px;
+  }
+  #error:empty {
+    display: none;
+  }
+
+  #list {
+    position: fixed;
+    inset: 0;
+    overflow: auto;
+    padding: 24px 20px 90px;
+    background: var(--bg);
+  }
+  #list > ul {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0;
+  }
+  #list ul {
+    list-style: none;
+  }
+  #list ul ul {
+    margin-left: 10px;
+    padding-left: 14px;
+    border-left: 1px solid var(--line);
+  }
+  #list li button {
+    width: 100%;
+    padding: 8px;
+    border: 0;
+    background: none;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  #list li button:hover {
+    color: var(--accent);
+  }
+
+  nav {
+    position: fixed;
+    left: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    display: flex;
+    gap: 4px;
+  }
+  nav button,
+  nav select {
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  nav button:hover,
+  nav select:hover {
+    color: var(--ink);
+  }
+</style>

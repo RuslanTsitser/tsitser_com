@@ -12,10 +12,20 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.3.0",
+    "@astrojs/vercel": "^10.0.8",
     "astro": "^6.4.2",
-    "google-play-scraper": "^10.1.2",
-    "simple-icons": "^16.22.0",
-    "tailwindcss": "^4.3.0"
+    "d3-drag": "^3.0.1",
+    "d3-force": "^3.0.1",
+    "d3-selection": "^3.0.1",
+    "d3-transition": "^3.0.2",
+    "d3-zoom": "^3.0.1",
+    "postgres": "^4.4.0"
+  },
+  "devDependencies": {
+    "@types/d3-drag": "^3.0.7",
+    "@types/d3-force": "^3.0.10",
+    "@types/d3-selection": "^3.0.14",
+    "@types/d3-transition": "^3.0.9",
+    "@types/d3-zoom": "^3.0.9"
   }
 }

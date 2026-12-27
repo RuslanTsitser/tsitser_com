@@ -28,3 +28,7 @@ pnpm-debug.log*
 
 # stitch refs (local only)
 .stitch-ref
+
+# supabase cli
+supabase/.temp
+.env*
