@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro';
 import { getSecret } from 'astro:env/server';
 import { findPublished, insertDot, listDots, recentCount } from '../../server/db';
 import { moderate } from '../../server/moderation';
-import { notifyReview } from '../../server/notify';
+import { notifyReview } from '../../server/telegram';
 
 export const prerender = false;
 

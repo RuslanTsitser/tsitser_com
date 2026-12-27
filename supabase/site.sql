@@ -16,7 +16,7 @@ create table if not exists site.dots (
   link_label text,
   -- {"ru": {"text": "…", "author": "…", "linkLabel": "…"}}, for the owner's dots only.
   translations jsonb,
-  -- Change it by hand in the dashboard to publish or hide a comment with its branch.
+  -- Changed by the buttons in Telegram, or by hand in the dashboard, to publish or hide a comment with its branch.
   status text not null default 'review' check (status in ('published', 'review', 'rejected')),
   scores jsonb,
   ip_hash text,
@@ -39,6 +39,8 @@ alter role tsitser_site set statement_timeout = '5s';
 revoke all on schema site from public;
 grant usage on schema site to tsitser_site;
 grant select, insert on site.dots to tsitser_site;
+-- For the publish and reject buttons in Telegram.
+grant update (status) on site.dots to tsitser_site;
 
 alter table site.dots enable row level security;
 drop policy if exists "site reads" on site.dots;
@@ -46,6 +48,9 @@ create policy "site reads" on site.dots for select to tsitser_site using (true);
 drop policy if exists "site adds visitor comments" on site.dots;
 create policy "site adds visitor comments" on site.dots for insert to tsitser_site
   with check (not owner);
+drop policy if exists "site moderates visitor comments" on site.dots;
+create policy "site moderates visitor comments" on site.dots for update to tsitser_site
+  using (not owner) with check (not owner);
 
 insert into site.dots (id, parent_id, author, owner, status, text, link_href, link_label, created_at) values
   ('root', null, 'Ruslan', true, 'published', 'Hi, I''m Ruslan. I make mobile apps. Pick any dot and leave a comment on it.', null, null, '2026-12-26 00:00:00+00'),

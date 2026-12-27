@@ -74,3 +74,10 @@ export async function insertDot(
     returning id, parent_id, text, author, owner, link_href, link_label, translations, created_at`;
   return toDot(row);
 }
+
+/** Returns false when there is no such visitor comment. */
+export async function setStatus(id: string, status: Verdict['status']): Promise<boolean> {
+  const rows = await db()`
+    update site.dots set status = ${status} where id = ${id} and not owner returning id`;
+  return rows.length > 0;
+}
