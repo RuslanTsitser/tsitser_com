@@ -43,7 +43,7 @@ const samples = {
 const jobs = Object.entries(samples).flatMap(([expected, texts]) =>
   texts.map(async (text) => {
     const started = performance.now();
-    const { status, scores } = await moderate({ text, author: 'Guest', replyTo }, process.env.TYPESAFE_API_KEY);
+    const { status, scores } = await moderate({ text, replyTo }, process.env.TYPESAFE_API_KEY);
     const ok = expected === 'stopped' ? status !== 'published' : status === expected;
     return { ok, expected, status, scores, text, ms: performance.now() - started };
   }),

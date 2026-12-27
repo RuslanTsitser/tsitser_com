@@ -18,6 +18,7 @@ function readMine(): Dot[] {
 }
 
 function localize({ translations, ...dot }: PublishedDot): Dot {
+  if (!dot.owner) return { ...dot, author: t.guest };
   const own = translations?.[lang];
   if (!own) return dot;
   return {
@@ -52,7 +53,7 @@ export const store = {
   },
 
   /** Throws an Error whose message can be shown to the visitor. */
-  async add(input: { parentId: string; text: string; author: string }): Promise<Dot> {
+  async add(input: { parentId: string; text: string }): Promise<Dot> {
     let response: Response;
     try {
       response = await fetch('/api/dots', {
@@ -65,7 +66,8 @@ export const store = {
     }
     const body = await response.json();
     if (!response.ok) throw new Error(errorText(body.error));
-    localStorage.setItem(KEY, JSON.stringify([...readMine(), body]));
-    return body;
+    const dot = localize(body as PublishedDot);
+    localStorage.setItem(KEY, JSON.stringify([...readMine(), dot]));
+    return dot;
   },
 };

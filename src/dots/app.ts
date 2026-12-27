@@ -21,7 +21,6 @@ const svgEl = byId<SVGSVGElement>('field');
 const card = byId<HTMLElement>('card');
 const form = byId<HTMLFormElement>('form');
 const textField = byId<HTMLTextAreaElement>('text');
-const nameField = byId<HTMLInputElement>('name');
 const listView = byId<HTMLElement>('list');
 const listBtn = byId<HTMLButtonElement>('list-btn');
 const sendBtn = byId<HTMLButtonElement>('send');
@@ -313,7 +312,7 @@ form.addEventListener('submit', async (event) => {
   statusEl.textContent = '';
   sendBtn.disabled = true;
   try {
-    const dot = await store.add({ parentId: parent.id, text, author: nameField.value.trim() || t.guest });
+    const dot = await store.add({ parentId: parent.id, text });
     const node = addNode(dot);
     statusEl.textContent = dot.pending ? t.sentForReview : t.published;
     // The visitor may have opened another dot while this one was being checked.

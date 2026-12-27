@@ -64,12 +64,12 @@ export async function recentCount(ipHash: string): Promise<{ minute: number; day
 }
 
 export async function insertDot(
-  input: { parentId: string; text: string; author: string; ipHash: string } & Verdict,
+  input: { parentId: string; text: string; ipHash: string } & Verdict,
 ): Promise<PublishedDot> {
   const sql = db();
   const [row] = await sql<Row[]>`
     insert into site.dots (parent_id, text, author, ip_hash, status, scores)
-    values (${input.parentId}, ${input.text}, ${input.author}, ${input.ipHash}, ${input.status},
+    values (${input.parentId}, ${input.text}, 'Guest', ${input.ipHash}, ${input.status},
             ${input.scores ? sql.json(input.scores) : null})
     returning id, parent_id, text, author, owner, link_href, link_label, translations, created_at`;
   return toDot(row);

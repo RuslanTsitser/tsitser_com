@@ -59,9 +59,8 @@ insert into site.dots (id, parent_id, author, owner, status, text, link_href, li
   ('flutter', 'root', 'Ruslan', true, 'published', 'I''ve worked with Flutter since 2020: in big teams, and in startups where I was the only developer.', null, null, '2026-12-26 00:00:03+00'),
   ('articles', 'flutter', 'Ruslan', true, 'published', 'I wrote a few articles about shaders, parallax and CI/CD in Flutter.', 'https://medium.com/@RuslanTsitser', 'Medium', '2026-12-26 00:00:04+00'),
   ('teaching', 'flutter', 'Ruslan', true, 'published', 'I have been teaching Flutter online since 2024.', null, null, '2026-12-26 00:00:05+00'),
-  ('other-apps', 'root', 'Ruslan', true, 'published', 'I have other apps too: My Pregnancy Book, QWallet, Fast Translator.', 'https://apps.apple.com/us/developer/ruslan-tsitser/id1844632328', 'All apps', '2026-12-26 00:00:06+00'),
   ('brazil', 'root', 'Ruslan', true, 'published', 'I live in Florianópolis, Brazil.', null, null, '2026-12-26 00:00:07+00'),
-  ('contact', 'root', 'Ruslan', true, 'published', 'You can email me at admin@tsitser.com or find me on LinkedIn.', 'https://www.linkedin.com/in/ruslan-tsitser/', 'LinkedIn', '2026-12-26 00:00:08+00')
+  ('contact', 'root', 'Ruslan', true, 'published', 'You can find me on LinkedIn.', 'https://www.linkedin.com/in/ruslan-tsitser/', 'LinkedIn', '2026-12-26 00:00:08+00')
 on conflict (id) do nothing;
 
 update site.dots set translations = v.t::jsonb
@@ -72,9 +71,8 @@ from (values
   ('flutter', '{"ru": {"text": "Работаю с Flutter с 2020 года: и в больших командах, и в стартапах, где был единственным разработчиком.", "author": "Руслан"}, "pt": {"text": "Trabalho com Flutter desde 2020: em equipes grandes e em startups onde eu era o único desenvolvedor."}}'),
   ('articles', '{"ru": {"text": "Написал несколько статей о шейдерах, параллаксе и CI/CD во Flutter.", "author": "Руслан"}, "pt": {"text": "Escrevi alguns artigos sobre shaders, parallax e CI/CD em Flutter."}}'),
   ('teaching', '{"ru": {"text": "С 2024 года преподаю Flutter онлайн.", "author": "Руслан"}, "pt": {"text": "Desde 2024 também ensino Flutter online."}}'),
-  ('other-apps', '{"ru": {"text": "У меня есть и другие приложения: My Pregnancy Book, QWallet, Fast Translator.", "author": "Руслан", "linkLabel": "Все приложения"}, "pt": {"text": "Também tenho outros apps: My Pregnancy Book, QWallet, Fast Translator.", "linkLabel": "Todos os apps"}}'),
   ('brazil', '{"ru": {"text": "Живу во Флорианополисе, в Бразилии.", "author": "Руслан"}, "pt": {"text": "Moro em Florianópolis."}}'),
-  ('contact', '{"ru": {"text": "Мне можно написать на admin@tsitser.com или найти меня в LinkedIn.", "author": "Руслан"}, "pt": {"text": "Escreva para admin@tsitser.com ou me encontre no LinkedIn."}}')
+  ('contact', '{"ru": {"text": "Меня можно найти в LinkedIn.", "author": "Руслан"}, "pt": {"text": "Você me encontra no LinkedIn."}}')
 ) as v (id, t)
 where dots.id = v.id;
 

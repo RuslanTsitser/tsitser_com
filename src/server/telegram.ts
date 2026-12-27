@@ -32,7 +32,6 @@ async function call(token: string, method: string, body: object) {
 export interface ReviewNotice {
   id: string;
   text: string;
-  author: string;
   replyTo: string;
   scores: Record<string, number> | null;
 }
@@ -48,7 +47,7 @@ export async function notifyReview(notice: ReviewNotice, token?: string, chatId?
   // No parse_mode: visitors' text must stay plain text.
   await call(token, 'sendMessage', {
     chat_id: chatId,
-    text: `${HEADINGS.review}\n\n${notice.author}: ${notice.text}\n\nВ ответ на: ${notice.replyTo}\nОценки: ${scores}`,
+    text: `${HEADINGS.review}\n\n${notice.text}\n\nВ ответ на: ${notice.replyTo}\nОценки: ${scores}`,
     link_preview_options: { is_disabled: true },
     reply_markup: {
       inline_keyboard: [[button('published', notice.id), button('rejected', notice.id)]],

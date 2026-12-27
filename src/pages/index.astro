@@ -37,8 +37,6 @@ const url = new URL('/', Astro.site).href;
         <textarea id="text" name="text" maxlength="280" data-t-placeholder="comment" aria-describedby="error"
         ></textarea>
         <div class="row">
-          <label class="sr-only" for="name" data-t="name"></label>
-          <input id="name" name="name" maxlength="40" data-t-placeholder="name" autocomplete="nickname" />
           <button type="submit" id="send" data-t="send"></button>
         </div>
         <p id="error" role="alert"></p>
@@ -62,8 +60,7 @@ const url = new URL('/', Astro.site).href;
       <p>{description}</p>
       <p>
         <a href="https://apps.apple.com/us/app/id6755615377">Repeat Tutor</a>,
-        <a href="https://www.linkedin.com/in/ruslan-tsitser/">LinkedIn</a>,
-        <a href="mailto:admin@tsitser.com">admin@tsitser.com</a>
+        <a href="https://www.linkedin.com/in/ruslan-tsitser/">LinkedIn</a>
       </p>
     </noscript>
 
@@ -99,7 +96,6 @@ const url = new URL('/', Astro.site).href;
     font: 16px/1.45 system-ui, sans-serif;
   }
   button,
-  input,
   select,
   textarea {
     font: inherit;
@@ -245,8 +241,7 @@ const url = new URL('/', Astro.site).href;
   #form {
     margin-top: 12px;
   }
-  #form textarea,
-  #form input {
+  #form textarea {
     width: 100%;
     padding: 9px 11px;
     background: var(--bg);
@@ -262,7 +257,7 @@ const url = new URL('/', Astro.site).href;
   }
   .row {
     display: flex;
-    gap: 8px;
+    justify-content: flex-end;
     margin-top: 8px;
   }
   .row button {

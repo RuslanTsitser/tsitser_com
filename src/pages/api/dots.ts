@@ -8,7 +8,6 @@ import { notifyReview } from '../../server/telegram';
 export const prerender = false;
 
 const MAX_TEXT = 280;
-const MAX_AUTHOR = 40;
 const PER_MINUTE = 4;
 const PER_DAY = 40;
 
@@ -63,9 +62,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   const parentId = clean(body.parentId);
   const text = clean(body.text);
-  const author = clean(body.author) || 'Guest';
   if (!text) return reply(400, { error: 'empty' });
-  if (text.length > MAX_TEXT || author.length > MAX_AUTHOR) {
+  if (text.length > MAX_TEXT) {
     return reply(400, { error: 'too_long' });
   }
 
@@ -78,13 +76,13 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     }
 
     const verdict = await moderate(
-      { text, author, replyTo: parent.text },
+      { text, replyTo: parent.text },
       requireSecret('TYPESAFE_API_KEY'),
     );
-    const dot = await insertDot({ parentId, text, author, ipHash, ...verdict });
+    const dot = await insertDot({ parentId, text, ipHash, ...verdict });
     if (verdict.status === 'review') {
       await notifyReview(
-        { id: dot.id, text, author, replyTo: parent.text, scores: verdict.scores },
+        { id: dot.id, text, replyTo: parent.text, scores: verdict.scores },
         getSecret('TELEGRAM_BOT_TOKEN'),
         getSecret('TELEGRAM_CHAT_ID'),
       );
