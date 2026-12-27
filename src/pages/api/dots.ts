@@ -3,6 +3,7 @@ import type { APIRoute } from 'astro';
 import { getSecret } from 'astro:env/server';
 import { findPublished, insertDot, listDots, recentCount } from '../../server/db';
 import { moderate } from '../../server/moderation';
+import { notifyReview } from '../../server/notify';
 
 export const prerender = false;
 
@@ -81,6 +82,13 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       requireSecret('TYPESAFE_API_KEY'),
     );
     const dot = await insertDot({ parentId, text, author, ipHash, ...verdict });
+    if (verdict.status === 'review') {
+      await notifyReview(
+        { id: dot.id, text, author, replyTo: parent.text, scores: verdict.scores },
+        getSecret('TELEGRAM_BOT_TOKEN'),
+        getSecret('TELEGRAM_CHAT_ID'),
+      );
+    }
     if (verdict.status === 'rejected') {
       return reply(422, { error: 'rejected' });
     }
